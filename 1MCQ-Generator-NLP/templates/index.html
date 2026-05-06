@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI MCQ Generator — RAG-Powered Quiz Creator</title>
+  <meta name="description" content="Upload a PDF and generate high-quality MCQs using Retrieval-Augmented Generation (RAG). Powered by AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Animated Background Particles ─────────────────────────────────── -->
+  <div class="bg-particles" aria-hidden="true">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+  </div>
+
+  <!-- ── Page Header ───────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-content">
+      <div class="logo-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <line x1="10" y1="9" x2="8" y2="9"/>
+        </svg>
+      </div>
+      <h1>AI MCQ Generator</h1>
+      <p class="subtitle">Upload a PDF and let <strong>RAG-powered AI</strong> generate quiz questions for you.</p>
+      <div class="badge-row">
+        <span class="badge badge-rag">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          RAG Pipeline
+        </span>
+        <span class="badge badge-ai">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          AI-Powered
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ──────────────────────────────────────────────────── -->
+  <main>
+
+    <!-- ── Pipeline Visualizer ──────────────────────────────────────────── -->
+    <div class="pipeline-visualizer" id="pipeline-visualizer">
+      <div class="pipeline-step active" id="pipe-upload">
+        <div class="pipe-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <span>Upload</span>
+      </div>
+      <div class="pipe-connector"></div>
+      <div class="pipeline-step" id="pipe-chunk">
+        <div class="pipe-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </div>
+        <span>Chunk</span>
+      </div>
+      <div class="pipe-connector"></div>
+      <div class="pipeline-step" id="pipe-embed">
+        <div class="pipe-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        </div>
+        <span>Embed</span>
+      </div>
+      <div class="pipe-connector"></div>
+      <div class="pipeline-step" id="pipe-retrieve">
+        <div class="pipe-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <span>Retrieve</span>
+      </div>
+      <div class="pipe-connector"></div>
+      <div class="pipeline-step" id="pipe-generate">
+        <div class="pipe-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <span>Generate</span>
+      </div>
+    </div>
+
+    <!-- ── Step 1: Upload ───────────────────────────────────────────────── -->
+    <section class="card glass-card" id="upload-section">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <h2>Upload Your Document</h2>
+      </div>
+
+      <form id="upload-form" enctype="multipart/form-data">
+        <div class="drop-zone" id="drop-zone">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="drop-text">Drag & drop your PDF here</p>
+          <p class="drop-hint">or click to browse · Max 16 MB</p>
+          <input
+            type="file"
+            id="file-input"
+            name="file"
+            accept=".pdf"
+            required
+          />
+        </div>
+
+        <div class="file-info hidden" id="file-info">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span id="file-name">document.pdf</span>
+          <span id="file-size" class="file-size-badge">2.4 MB</span>
+          <button type="button" class="btn-remove" id="btn-remove-file" title="Remove file">×</button>
+        </div>
+
+        <button type="submit" id="upload-btn" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload & Extract Text
+        </button>
+      </form>
+
+      <div id="upload-status" class="status-box hidden"></div>
+    </section>
+
+    <!-- ── Step 2: Configure & Generate ──────────────────────────────────── -->
+    <section class="card glass-card hidden" id="quiz-section">
+      <div class="card-header">
+        <div class="step-badge">2</div>
+        <h2>Generate Quiz</h2>
+      </div>
+
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="num-questions">Number of Questions</label>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" id="btn-dec">−</button>
+            <input type="number" id="num-questions" min="1" max="50" value="10" />
+            <button type="button" class="stepper-btn" id="btn-inc">+</button>
+          </div>
+        </div>
+
+        <div class="config-item">
+          <label>Pipeline</label>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn active" id="btn-rag" data-mode="rag">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              RAG
+            </button>
+            <button type="button" class="toggle-btn" id="btn-legacy" data-mode="legacy">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              Legacy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="generate-btn" class="btn-primary btn-generate">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Generate MCQs
+      </button>
+
+      <!-- ── Loading Indicator ───────────────────────────────────────────── -->
+      <div class="loading-container hidden" id="loading-container">
+        <div class="loader">
+          <div class="loader-ring"></div>
+          <div class="loader-ring"></div>
+          <div class="loader-ring"></div>
+        </div>
+        <p class="loading-text" id="loading-text">Initializing RAG pipeline…</p>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- ── Quiz Stats ──────────────────────────────────────────────────── -->
+      <div class="quiz-stats hidden" id="quiz-stats">
+        <div class="stat">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">Questions</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-chunks">0</span>
+          <span class="stat-label">Chunks</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-retrieved">0</span>
+          <span class="stat-label">Retrieved</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-pipeline">—</span>
+          <span class="stat-label">Pipeline</span>
+        </div>
+      </div>
+
+      <!-- ── Quiz Results ────────────────────────────────────────────────── -->
+      <div id="quiz-results" class="hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────────────────── -->
+  <footer>
+    <p>Powered by <strong>Flask</strong> + <strong>ChromaDB</strong> + <strong>Sentence-Transformers</strong> + <strong>Gemini AI</strong></p>
+    <p class="footer-sub">RAG-Powered MCQ Generator · v2.0</p>
+  </footer>
+
+  <!-- ── JavaScript ────────────────────────────────────────────────────── -->
+  <script>
+    // ── State ────────────────────────────────────────────────────────────
+    let uploadedFilePath = null;
+    let useRag = true;
+
+    // ── DOM Elements ─────────────────────────────────────────────────────
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("file-input");
+    const fileInfo = document.getElementById("file-info");
+    const fileName = document.getElementById("file-name");
+    const fileSize = document.getElementById("file-size");
+    const uploadForm = document.getElementById("upload-form");
+    const uploadBtn = document.getElementById("upload-btn");
+    const statusBox = document.getElementById("upload-status");
+    const quizSection = document.getElementById("quiz-section");
+    const numQuestions = document.getElementById("num-questions");
+    const generateBtn = document.getElementById("generate-btn");
+    const resultsDiv = document.getElementById("quiz-results");
+    const loadingContainer = document.getElementById("loading-container");
+    const loadingText = document.getElementById("loading-text");
+    const progressFill = document.getElementById("progress-fill");
+    const quizStats = document.getElementById("quiz-stats");
+
+    // ── Pipeline Step Elements ────────────────────────────────────────────
+    const pipeSteps = {
+      upload: document.getElementById("pipe-upload"),
+      chunk: document.getElementById("pipe-chunk"),
+      embed: document.getElementById("pipe-embed"),
+      retrieve: document.getElementById("pipe-retrieve"),
+      generate: document.getElementById("pipe-generate"),
+    };
+
+    // ── Drag & Drop ──────────────────────────────────────────────────────
+    dropZone.addEventListener("click", (e) => {
+      if (e.target !== fileInput) fileInput.click();
+    });
+    fileInput.addEventListener("click", (e) => e.stopPropagation());
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("drag-over");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect();
+      }
+    });
+
+    fileInput.addEventListener("change", handleFileSelect);
+
+    document.getElementById("btn-remove-file").addEventListener("click", () => {
+      fileInput.value = "";
+      fileInfo.classList.add("hidden");
+      dropZone.style.display = "";
+    });
+
+    function handleFileSelect() {
+      if (fileInput.files.length) {
+        const file = fileInput.files[0];
+        fileName.textContent = file.name;
+        fileSize.textContent = (file.size / (1024 * 1024)).toFixed(1) + " MB";
+        fileInfo.classList.remove("hidden");
+        dropZone.style.display = "none";
+      }
+    }
+
+    // ── Number Stepper ───────────────────────────────────────────────────
+    document.getElementById("btn-dec").addEventListener("click", () => {
+      numQuestions.value = Math.max(1, parseInt(numQuestions.value) - 1);
+    });
+    document.getElementById("btn-inc").addEventListener("click", () => {
+      numQuestions.value = Math.min(50, parseInt(numQuestions.value) + 1);
+    });
+
+    // ── Pipeline Toggle ──────────────────────────────────────────────────
+    document.getElementById("btn-rag").addEventListener("click", function () {
+      useRag = true;
+      this.classList.add("active");
+      document.getElementById("btn-legacy").classList.remove("active");
+    });
+    document.getElementById("btn-legacy").addEventListener("click", function () {
+      useRag = false;
+      this.classList.add("active");
+      document.getElementById("btn-rag").classList.remove("active");
+    });
+
+    // ── Upload ───────────────────────────────────────────────────────────
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!fileInput.files.length) {
+        showStatus(statusBox, "Please select a file first.", "error");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      uploadBtn.disabled = true;
+      uploadBtn.innerHTML = '<div class="btn-spinner"></div> Uploading…';
+      showStatus(statusBox, "Uploading and extracting text…", "info");
+      activatePipeStep("upload");
+
+      try {
+        const response = await fetch("/upload", { method: "POST", body: formData });
+        const data = await response.json();
+
+        if (!response.ok) {
+          showStatus(statusBox, `Error: ${data.error}`, "error");
+        } else {
+          uploadedFilePath = data.file_path;
+          showStatus(
+            statusBox,
+            `<strong>✓ Uploaded:</strong> ${data.filename}<br/>
+             <span class="preview-text">${data.text_preview}</span>`,
+            "success"
+          );
+          quizSection.classList.remove("hidden");
+          quizSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          completePipeStep("upload");
+        }
+      } catch (err) {
+        showStatus(statusBox, `Network error: ${err.message}`, "error");
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload & Extract Text`;
+      }
+    });
+
+    // ── Generate Quiz ────────────────────────────────────────────────────
+    generateBtn.addEventListener("click", async () => {
+      if (!uploadedFilePath) {
+        alert("Please upload a file first.");
+        return;
+      }
+
+      const count = parseInt(numQuestions.value, 10);
+
+      generateBtn.disabled = true;
+      generateBtn.classList.add("hidden");
+      loadingContainer.classList.remove("hidden");
+      resultsDiv.classList.add("hidden");
+      quizStats.classList.add("hidden");
+
+      // Animate pipeline steps
+      const steps = useRag
+        ? ["chunk", "embed", "retrieve", "generate"]
+        : ["chunk", "generate"];
+      const messages = useRag
+        ? [
+            "Chunking document into segments…",
+            "Embedding chunks into vector space…",
+            "Retrieving most relevant chunks…",
+            "Generating MCQs with AI…"
+          ]
+        : [
+            "Chunking document into segments…",
+            "Generating MCQs chunk-by-chunk…"
+          ];
+
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress = Math.min(progress + Math.random() * 8, 90);
+        progressFill.style.width = progress + "%";
+      }, 500);
+
+      // Animate pipeline steps sequentially
+      for (let i = 0; i < steps.length; i++) {
+        setTimeout(() => {
+          loadingText.textContent = messages[i];
+          activatePipeStep(steps[i]);
+          if (i > 0) completePipeStep(steps[i - 1]);
+        }, i * 1500);
+      }
+
+      try {
+        const response = await fetch("/generate-quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            file_path: uploadedFilePath,
+            num_questions: count,
+            use_rag: useRag
+          })
+        });
+
+        const data = await response.json();
+
+        clearInterval(progressInterval);
+        progressFill.style.width = "100%";
+
+        // Complete all pipeline steps
+        steps.forEach(s => completePipeStep(s));
+
+        setTimeout(() => {
+          loadingContainer.classList.add("hidden");
+          generateBtn.classList.remove("hidden");
+          generateBtn.disabled = false;
+
+          if (!response.ok) {
+            resultsDiv.innerHTML = `<div class="error-card"><p>⚠️ ${data.error}</p></div>`;
+          } else {
+            // Show stats
+            document.getElementById("stat-total").textContent = data.total_questions;
+            document.getElementById("stat-chunks").textContent = data.total_chunks || "—";
+            document.getElementById("stat-retrieved").textContent = data.retrieved_chunks || "—";
+            document.getElementById("stat-pipeline").textContent = data.pipeline === "rag" ? "RAG" : "Legacy";
+            quizStats.classList.remove("hidden");
+
+            resultsDiv.innerHTML = renderQuiz(data.questions);
+          }
+          resultsDiv.classList.remove("hidden");
+          progressFill.style.width = "0%";
+        }, 600);
+
+      } catch (err) {
+        clearInterval(progressInterval);
+        loadingContainer.classList.add("hidden");
+        generateBtn.classList.remove("hidden");
+        generateBtn.disabled = false;
+        resultsDiv.innerHTML = `<div class="error-card"><p>⚠️ Network error: ${err.message}</p></div>`;
+        resultsDiv.classList.remove("hidden");
+        progressFill.style.width = "0%";
+      }
+    });
+
+    // ── Pipeline Animation Helpers ───────────────────────────────────────
+    function activatePipeStep(name) {
+      const el = pipeSteps[name];
+      if (el) {
+        el.classList.add("active");
+        el.classList.remove("complete");
+      }
+    }
+
+    function completePipeStep(name) {
+      const el = pipeSteps[name];
+      if (el) {
+        el.classList.remove("active");
+        el.classList.add("complete");
+      }
+    }
+
+    function resetPipelineSteps() {
+      Object.values(pipeSteps).forEach(el => {
+        el.classList.remove("active", "complete");
+      });
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+
+    function showStatus(box, message, type) {
+      box.innerHTML = message;
+      box.className = `status-box ${type}`;
+    }
+
+    // ── Interactive Quiz Logic ───────────────────────────────────────────
+    function handleOptionClick(el, qId) {
+      if (el.classList.contains('locked')) return;
+
+      const card = document.getElementById(qId);
+      const isCorrect = el.getAttribute('data-correct') === 'true';
+      const options = card.querySelectorAll('.option');
+
+      // Lock all options for this question
+      options.forEach(opt => opt.classList.add('locked'));
+
+      if (isCorrect) {
+        el.classList.add('correct-option');
+        el.querySelector('.feedback-icon').innerHTML = '<svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+      } else {
+        el.classList.add('wrong-option');
+        el.querySelector('.feedback-icon').innerHTML = '<svg class="cross-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        
+        // Also highlight the correct one
+        const correctOpt = Array.from(options).find(opt => opt.getAttribute('data-correct') === 'true');
+        if (correctOpt) {
+          correctOpt.classList.add('correct-option');
+          correctOpt.querySelector('.feedback-icon').innerHTML = '<svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+          correctOpt.querySelector('.feedback-icon').classList.remove('hidden');
+        }
+      }
+      
+      el.querySelector('.feedback-icon').classList.remove('hidden');
+      revealAnswer(qId, false); // reveal the explanation section
+    }
+
+    function revealAnswer(qId, fromButton = true) {
+      const card = document.getElementById(qId);
+      const answerSection = card.querySelector('.answer-section');
+      const revealBtn = card.querySelector('.reveal-btn');
+      
+      answerSection.classList.remove('hidden');
+      if (revealBtn) revealBtn.classList.add('hidden');
+
+      if (fromButton) {
+        const options = card.querySelectorAll('.option');
+        options.forEach(opt => {
+          opt.classList.add('locked');
+          if (opt.getAttribute('data-correct') === 'true') {
+            opt.classList.add('correct-option');
+            const icon = opt.querySelector('.feedback-icon');
+            icon.innerHTML = '<svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+            icon.classList.remove('hidden');
+          }
+        });
+      }
+    }
+
+    function renderQuiz(questions) {
+      if (!questions || !questions.length) {
+        return "<p>No questions were generated.</p>";
+      }
+
+      return questions.map((q, index) => {
+        const qId = `q-${index}`;
+        const optionsHtml = Object.entries(q.options).map(([key, val]) => {
+          const isCorrect = key === q.answer;
+          return `
+            <li class="option" 
+                data-key="${key}" 
+                data-correct="${isCorrect}" 
+                onclick="handleOptionClick(this, '${qId}')">
+              <span class="option-key">${key}</span>
+              <span class="option-text">${val}</span>
+              <div class="feedback-icon hidden"></div>
+            </li>
+          `;
+        }).join("");
+
+        return `
+          <div class="question-card" id="${qId}" style="animation-delay: ${index * 0.08}s">
+            <div class="question-header">
+              <span class="question-number">Question ${index + 1}</span>
+            </div>
+            <p class="question-text">${q.question}</p>
+            <ul class="options-list">${optionsHtml}</ul>
+            
+            <button class="reveal-btn" onclick="revealAnswer('${qId}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Reveal Answer
+            </button>
+
+            <div class="answer-section hidden">
+              <div class="answer-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Correct Answer: ${q.answer}
+              </div>
+              ${q.explanation ? `<p class="explanation">${q.explanation}</p>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
+
+</body>
+</html>

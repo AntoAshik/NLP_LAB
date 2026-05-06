@@ -1,0 +1,17 @@
+# ── Core Framework ───────────────────────────────────────────────────────────
+flask>=3.0.0              # Web framework
+
+# ── PDF Extraction ────────────────────────────────────────────────────────────
+pypdf>=4.0.0              # Extract text from PDF files
+
+# ── RAG Pipeline ──────────────────────────────────────────────────────────────
+chromadb>=0.4.0           # Vector store for embeddings
+sentence-transformers>=2.0.0  # Sentence embeddings (all-MiniLM-L6-v2)
+
+# ── LLM Providers ────────────────────────────────────────────────────────────
+google-genai>=0.1.0           # Google Gemini API (free tier)
+anthropic>=0.25.0         # Claude API (alternative)
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+werkzeug>=3.0.0           # Included with Flask; secure_filename() etc.
+python-dotenv>=1.0.0      # Loads .env file into os.environ
