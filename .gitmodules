@@ -1,0 +1,3 @@
+[submodule "1MCQ-Generator-NLP"]
+	path = 1MCQ-Generator-NLP
+	url = https://github.com/JSabinesh/MCQ-Generator-NLP.git
